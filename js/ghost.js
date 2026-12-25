@@ -31,6 +31,7 @@ export class Ghost {
         this.frightenedTimer = 0;
         this.frightenedDuration = 7.0; // seconds
         this.flashWhite = false;
+        this.pendingFrightened = false; // queued while in the ghost house
 
         // House bouncing
         this.bounceDir = 1;
@@ -62,20 +63,36 @@ export class Ghost {
         this.speed = this.baseSpeed;
         this.frightenedTimer = 0;
         this.flashWhite = false;
+        this.pendingFrightened = false;
         this.animTimer = 0;
         this.animFrame = 0;
     }
 
     triggerFrightened(duration) {
-        // Can only be frightened if active outside
-        if (this.mode === GHOST_MODE.IN_HOUSE || this.mode === GHOST_MODE.EXITING || this.mode === GHOST_MODE.EATEN) {
+        if (this.mode === GHOST_MODE.EATEN) {
+            return;
+        }
+        this.frightenedDuration = duration;
+        if (this.mode === GHOST_MODE.IN_HOUSE || this.mode === GHOST_MODE.EXITING) {
+            // Arcade behavior: ghosts inside the house also turn blue and
+            // emerge frightened once they leave.
+            this.pendingFrightened = true;
             return;
         }
         this.mode = GHOST_MODE.FRIGHTENED;
-        this.frightenedDuration = duration;
         this.frightenedTimer = duration;
         // Reverse direction immediately on energizer eat
         this.reverseDirection();
+    }
+
+    /**
+     * True when this ghost should render in blue frightened styling
+     * (actively frightened, or waiting in the house with a queued fright).
+     */
+    isVisuallyFrightened() {
+        return this.mode === GHOST_MODE.FRIGHTENED ||
+            (this.pendingFrightened &&
+             (this.mode === GHOST_MODE.IN_HOUSE || this.mode === GHOST_MODE.EXITING));
     }
 
     reverseDirection() {
@@ -140,6 +157,11 @@ export class Ghost {
                 } else {
                     this.y = exitY;
                     this.mode = globalWaveMode;
+                    if (this.pendingFrightened) {
+                        this.mode = GHOST_MODE.FRIGHTENED;
+                        this.frightenedTimer = Math.max(0.5, this.frightenedTimer);
+                        this.pendingFrightened = false;
+                    }
                     this.dir = DIR.LEFT;
                 }
             }
@@ -156,6 +178,13 @@ export class Ghost {
             this.speed = this.baseSpeed * 0.45;
         } else if (this.mode === GHOST_MODE.FRIGHTENED) {
             this.speed = this.baseSpeed * 0.55;
+        } else if (this.name === 'Blinky' &&
+                   (this.mode === GHOST_MODE.SCATTER || this.mode === GHOST_MODE.CHASE)) {
+            // "Cruise Elroy": Blinky speeds up as the maze empties
+            // (5% faster at <= 20 dots left, 10% faster at <= 10)
+            const elroyFactor = maze.pelletsRemaining <= 10 ? 1.10 :
+                (maze.pelletsRemaining <= 20 ? 1.05 : 1.0);
+            this.speed = this.baseSpeed * elroyFactor;
         } else {
             this.speed = this.baseSpeed;
         }
@@ -257,8 +286,9 @@ export class Ghost {
                 this.targetY = pacman.tileY;
                 break;
 
-            case 'Pinky': // Pink: Ambusher (4 tiles ahead)
-                this.targetX = pacman.tileX + 4 * pacman.dir.x;
+            case 'Pinky': // Pink: Ambusher (4 tiles ahead; replicates the arcade
+                          // overflow bug where targeting 'up' also drifts 4 tiles left)
+                this.targetX = pacman.tileX + 4 * pacman.dir.x + (pacman.dir === DIR.UP ? -4 : 0);
                 this.targetY = pacman.tileY + 4 * pacman.dir.y;
                 break;
 
@@ -358,7 +388,7 @@ export class Ghost {
 
         // Determine ghost body color
         let bodyColor = this.color;
-        if (this.mode === GHOST_MODE.FRIGHTENED) {
+        if (this.isVisuallyFrightened()) {
             bodyColor = this.flashWhite ? COLORS.FRIGHTENED_WHITE : COLORS.FRIGHTENED_BLUE;
         }
 
@@ -389,7 +419,7 @@ export class Ghost {
         ctx.fill();
 
         // Draw face
-        if (this.mode === GHOST_MODE.FRIGHTENED) {
+        if (this.isVisuallyFrightened()) {
             // Frightened face (small eyes + squiggly mouth)
             const eyeColor = this.flashWhite ? '#ff0000' : '#ffffff';
             ctx.fillStyle = eyeColor;

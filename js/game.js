@@ -1,6 +1,6 @@
 /**
  * PAC-MAN Game Engine & Main Loop
- * Version: v1.0.0
+ * Version: v1.1.0
  */
 
 import {
@@ -15,7 +15,8 @@ import {
     STATE,
     GHOST_MODE,
     COLORS,
-    FRUITS
+    FRUITS,
+    fruitIndexForLevel
 } from './constants.js';
 
 import { soundEngine } from './audio.js';
@@ -486,11 +487,12 @@ export class Game {
             ctx.restore();
         }
 
-        // Render Fruit Level Icons (up to 7 recent fruits on bottom-right)
+        // Render Fruit Level Icons (up to 7 recent fruits on bottom-right,
+        // most recent level outermost-right, using the level→fruit mapping)
         const fruitsToDraw = Math.min(this.level, 7);
         for (let i = 0; i < fruitsToDraw; i++) {
             const x = (MAZE_COLS - 2.5 - i * 1.8) * TILE_SIZE;
-            const fruitIndex = Math.min(i, FRUITS.length - 1);
+            const fruitIndex = fruitIndexForLevel(Math.max(1, this.level - i));
             this.fruit.drawFruitIcon(ctx, x, bottomY, FRUITS[fruitIndex], 0.85);
         }
     }
@@ -598,16 +600,19 @@ export class Game {
             }
         }, { passive: true });
 
-        // Virtual D-Pad buttons
-        const dpadUp = document.getElementById('dpadUp');
-        const dpadDown = document.getElementById('dpadDown');
-        const dpadLeft = document.getElementById('dpadLeft');
-        const dpadRight = document.getElementById('dpadRight');
-
-        if (dpadUp) dpadUp.addEventListener('click', () => { soundEngine.init(); this.pacman.setNextDirection(DIR.UP); });
-        if (dpadDown) dpadDown.addEventListener('click', () => { soundEngine.init(); this.pacman.setNextDirection(DIR.DOWN); });
-        if (dpadLeft) dpadLeft.addEventListener('click', () => { soundEngine.init(); this.pacman.setNextDirection(DIR.LEFT); });
-        if (dpadRight) dpadRight.addEventListener('click', () => { soundEngine.init(); this.pacman.setNextDirection(DIR.RIGHT); });
+        // Virtual D-Pad buttons (pointerdown for snappy mobile response)
+        const bindDpad = (el, dir) => {
+            if (!el) return;
+            el.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                soundEngine.init();
+                this.pacman.setNextDirection(dir);
+            });
+        };
+        bindDpad(document.getElementById('dpadUp'), DIR.UP);
+        bindDpad(document.getElementById('dpadDown'), DIR.DOWN);
+        bindDpad(document.getElementById('dpadLeft'), DIR.LEFT);
+        bindDpad(document.getElementById('dpadRight'), DIR.RIGHT);
     }
 
     initUI() {

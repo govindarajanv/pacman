@@ -14,6 +14,7 @@ class SoundEngine {
         this.sirenMod = null;
         this.sirenModGain = null;
         this.currentSirenType = null;
+        this.currentSpeedFactor = null;
         this.sirenTimer = null;
     }
 
@@ -236,11 +237,20 @@ class SoundEngine {
         }
 
         if (this.currentSirenType === type && this.sirenOsc) {
+            // Update sweep parameters live (siren speeds up as dots deplete)
+            if (type === 'normal' && speedFactor !== this.currentSpeedFactor) {
+                const now = this.ctx.currentTime;
+                const baseFreq = 160 + (speedFactor - 1.0) * 80;
+                this.sirenOsc.frequency.setTargetAtTime(baseFreq, now, 0.1);
+                this.sirenMod.frequency.setTargetAtTime(2.2 * speedFactor, now, 0.1);
+                this.currentSpeedFactor = speedFactor;
+            }
             return; // Already playing this siren mode
         }
 
         this.stopSiren();
         this.currentSirenType = type;
+        this.currentSpeedFactor = speedFactor;
 
         try {
             const now = this.ctx.currentTime;
@@ -318,7 +328,20 @@ class SoundEngine {
             } catch (e) {}
             this.sirenMod = null;
         }
+        if (this.sirenGain) {
+            try {
+                this.sirenGain.disconnect();
+            } catch (e) {}
+            this.sirenGain = null;
+        }
+        if (this.sirenModGain) {
+            try {
+                this.sirenModGain.disconnect();
+            } catch (e) {}
+            this.sirenModGain = null;
+        }
         this.currentSirenType = null;
+        this.currentSpeedFactor = null;
     }
 }
 

@@ -1,6 +1,6 @@
 # PAC-MAN Arcade Game
 
-[![Version](https://img.shields.io/badge/version-v1.0.0-yellow.svg)](./)
+[![Version](https://img.shields.io/badge/version-v1.1.0-yellow.svg)](./)
 [![GitHub Pages](https://img.shields.io/badge/deployment-GitHub%20Pages-brightgreen.svg)](https://govindarajanv.github.io/pacman/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
@@ -14,7 +14,7 @@ Playable directly in any modern desktop or mobile browser with zero build steps 
 
 Play live at: **[https://govindarajanv.github.io/pacman/](https://govindarajanv.github.io/pacman/)**
 
-> **Version Notice**: The live version (`v1.0.0`) is always displayed directly beneath the game title on the arcade cabinet.
+> **Version Notice**: The live version is always displayed directly beneath the game title on the arcade cabinet.
 
 ---
 
@@ -22,12 +22,12 @@ Play live at: **[https://govindarajanv.github.io/pacman/](https://govindarajanv.
 
 - **Classic Arcade Maze**: Authentic 28 × 31 tile layout with exactly 240 pellets, 4 power energizers, ghost house, and horizontal side tunnels with wrap-around.
 - **Autonomous Ghost AI with Distinct Personalities**:
-  - 🔴 **Blinky (Red / "Shadow")**: Relentless chaser targeting Pac-Man's exact tile coordinates.
-  - 🌸 **Pinky (Pink / "Speedy")**: Strategic ambusher calculating 4 tiles ahead of Pac-Man.
+  - 🔴 **Blinky (Red / "Shadow")**: Relentless chaser targeting Pac-Man's exact tile coordinates, with the classic **"Cruise Elroy"** speed-up as the maze empties.
+  - 🌸 **Pinky (Pink / "Speedy")**: Strategic ambusher calculating 4 tiles ahead of Pac-Man (faithfully replicating the arcade's famous *up-direction overflow bug*).
   - 🔷 **Inky (Cyan / "Bashful")**: Coordinated flanker using vector doubling based on Blinky and Pac-Man.
   - 🟠 **Clyde (Orange / "Pokey")**: Cowardly wanderer who chases Pac-Man from afar but retreats to his corner when within 8 tiles.
 - **Classic Ghost Wave Cycle**: Authentic timed alternation between *Scatter* and *Chase* modes.
-- **Frightened Mode & Combos**: Ghosts turn dark blue on Energizer consumption, flash blue/white as time expires, and yield progressive combo points: `200` → `400` → `800` → `1600`.
+- **Frightened Mode & Combos**: Ghosts turn dark blue on Energizer consumption — including ghosts still inside the ghost house, which emerge already frightened — flash blue/white as time expires, and yield progressive combo points: `200` → `400` → `800` → `1600`.
 - **Eaten Eyes State**: Defeated ghosts return to the ghost house at 180% speed, revive, and re-emerge into the maze.
 - **Fruit Bonus System**: Cherries, Strawberries, Oranges, Apples, Melons, Galaxian flagships, Bells, and Keys spawn at dot thresholds (70 & 170 dots) with custom vector graphics.
 - **Synthesized 8-Bit Audio (Web Audio API)**:
@@ -108,8 +108,25 @@ Play live at: **[https://govindarajanv.github.io/pacman/](https://govindarajanv.
 │   └── pacman.js           # Pac-Man physics, cornering buffer, and animations
 ├── index.html              # HTML5 entrypoint with semantic arcade cabinet UI
 ├── package.json            # Project metadata & npm scripts
+├── LICENSE                 # MIT license
 └── README.md               # Project documentation
 ```
+
+---
+
+## 🔖 Versioning
+
+`VERSION` in `js/constants.js` is the **single source of truth** for the game
+version; it is rendered live beneath the page title on load. When bumping the
+version, keep the following mirrors in sync:
+
+| Location | Field |
+| :--- | :--- |
+| `js/constants.js` | `VERSION` (source of truth) |
+| `index.html` | `#appVersion` badge fallback text |
+| `package.json` | `version` |
+| `README.md` | Version badge |
+| `CHANGELOG.md` | New entry |
 
 ---
 
@@ -133,7 +150,8 @@ Open your browser to: [http://localhost:8080](http://localhost:8080)
 
 ## 🌐 Deploying to GitHub Pages
 
-This repository includes a pre-configured GitHub Actions workflow in [`.github/workflows/deploy.yml`](file:///.github/workflows/deploy.yml).
+This repository includes a pre-configured GitHub Actions workflow in
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 To enable deployment on your GitHub repository:
 1. Go to **Settings** > **Pages** in your GitHub repository.

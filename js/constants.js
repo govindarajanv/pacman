@@ -1,9 +1,9 @@
 /**
  * PAC-MAN Arcade Game Constants & Configurations
- * Version: v1.0.0
+ * Version: v1.1.0
  */
 
-export const VERSION = 'v1.0.0';
+export const VERSION = 'v1.1.0';
 
 export const TILE_SIZE = 20; // 20 pixels per tile
 export const MAZE_COLS = 28;
@@ -72,6 +72,21 @@ export const FRUITS = [
     { name: 'Bell',        points: 3000, color: '#ffea00', stemColor: '#3388ff', level: 11 },
     { name: 'Key',         points: 5000, color: '#00e5ff', stemColor: '#ffffff', level: 13 }
 ];
+
+/**
+ * Single source of truth for level-to-fruit mapping.
+ * Used by Fruit.resetForLevel and the bottom-HUD fruit history.
+ */
+export function fruitIndexForLevel(level) {
+    if (level >= 13) return 7; // Key
+    if (level >= 11) return 6; // Bell
+    if (level >= 9) return 5;  // Galaxian
+    if (level >= 7) return 4;  // Melon
+    if (level >= 5) return 3;  // Apple
+    if (level >= 3) return 2;  // Orange
+    if (level === 2) return 1; // Strawberry
+    return 0;                  // Cherry
+}
 
 // Classic 28x31 Maze Map
 // 'W': Wall

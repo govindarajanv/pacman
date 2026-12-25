@@ -2,7 +2,7 @@
  * PAC-MAN Fruit Bonus System
  */
 
-import { TILE_SIZE, FRUITS } from './constants.js';
+import { TILE_SIZE, FRUITS, fruitIndexForLevel } from './constants.js';
 
 export class Fruit {
     constructor() {
@@ -23,18 +23,7 @@ export class Fruit {
         this.secondSpawned = false;
         this.scorePopup = null;
 
-        // Determine fruit for current level
-        let idx = Math.min(level - 1, FRUITS.length - 1);
-        if (level >= 13) idx = 7; // Key
-        else if (level >= 11) idx = 6; // Bell
-        else if (level >= 9) idx = 5; // Galaxian
-        else if (level >= 7) idx = 4; // Melon
-        else if (level >= 5) idx = 3; // Apple
-        else if (level >= 3) idx = 2; // Orange
-        else if (level === 2) idx = 1; // Strawberry
-        else idx = 0; // Cherry
-
-        this.currentFruit = FRUITS[idx];
+        this.currentFruit = FRUITS[fruitIndexForLevel(level)];
     }
 
     checkSpawn(dotsEaten) {
